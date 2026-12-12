@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import pickle
 import numpy as np
 import os
@@ -29,13 +29,20 @@ except Exception as e:
 
 
 class HouseFeatures(BaseModel):
-    bedrooms: int
-    bathrooms: float
-    sqft_living: float
-    floors: float
-    waterfront: int
-    view: int
-    yr_built: int
+    """Features for one house, validated before they reach the model.
+
+    The ranges match the training data (for example ``waterfront`` is a
+    0/1 flag and ``view`` is rated 0-4), so impossible values are
+    rejected with a 422 response instead of producing a nonsense price.
+    """
+
+    bedrooms: int = Field(ge=0, le=50)
+    bathrooms: float = Field(ge=0, le=50)
+    sqft_living: float = Field(gt=0)
+    floors: float = Field(gt=0, le=10)
+    waterfront: int = Field(ge=0, le=1)
+    view: int = Field(ge=0, le=4)
+    yr_built: int = Field(ge=1800, le=2100)
 
 
 @app.get("/health")
@@ -64,7 +71,9 @@ def predict_price(features: HouseFeatures):
             features.yr_built,
         ]])
         prediction = model.predict(data)
-        return {"predicted_price": float(prediction[0])}
+        # A linear model can extrapolate below zero for unusual inputs;
+        # a house price cannot be negative.
+        return {"predicted_price": max(0.0, float(prediction[0]))}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -85,4 +94,5 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)
+
 
