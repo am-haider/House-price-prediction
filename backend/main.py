@@ -59,7 +59,7 @@ def ping():
 @app.post("/predict")
 def predict_price(features: HouseFeatures):
     if model is None:
-        raise HTTPException(status_code=500, detail="Model not loaded")
+        raise HTTPException(status_code=503, detail="Model not loaded")
     try:
         data = np.array([[
             features.bedrooms,
@@ -74,8 +74,8 @@ def predict_price(features: HouseFeatures):
         # A linear model can extrapolate below zero for unusual inputs;
         # a house price cannot be negative.
         return {"predicted_price": max(0.0, float(prediction[0]))}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Prediction failed") from exc
 
 
 # Serve the frontend static files
@@ -94,5 +94,6 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run(app, host="0.0.0.0", port=port)
+
 
 
