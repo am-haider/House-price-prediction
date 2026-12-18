@@ -258,3 +258,31 @@ footer {
     color: var(--text-muted);
     font-size: 0.875rem;
 }
+
+/* Keyboard focus and disabled state (submit is disabled while predicting) */
+.btn-primary:focus-visible,
+.checkbox-container input:focus-visible ~ .checkmark {
+    outline: 2px solid #a5b4fc;
+    outline-offset: 3px;
+}
+
+.btn-primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 600px) {
+    .container { padding: 1rem; }
+    .prediction-card { padding: 1.5rem; }
+    .price-display { font-size: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .btn-primary:hover { transform: none; }
+}
