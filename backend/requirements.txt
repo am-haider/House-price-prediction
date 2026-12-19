@@ -4,6 +4,3 @@ numpy
 uvicorn[standard]
 scikit-learn
 aiofiles
-python-multipart
-pandas
-gunicorn
