@@ -50,8 +50,20 @@ document.addEventListener('DOMContentLoaded', () => {
         predictBtn.disabled = true;
         resultContainer.classList.add('hidden');
 
+        // When the backend serves this page (locally or on Railway), call
+        // its own /predict so local runs test local code. Live Server
+        // (port 5500) has no backend, so point it at a local backend.
+        // Any other static host keeps using the deployed API.
+        const predictUrl =
+            window.location.port === '5500'
+                ? 'http://localhost:8000/predict'
+                : ['localhost', '127.0.0.1'].includes(window.location.hostname) ||
+                    window.location.hostname.endsWith('.up.railway.app')
+                  ? '/predict'
+                  : 'https://house-price-prediction-by.up.railway.app/predict';
+
         try {
-            const response = await fetch('https://house-price-prediction-by.up.railway.app/predict', {
+            const response = await fetch(predictUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -69,10 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     errorMsg = errorText || errorMsg;
                 }
 
-                if (window.location.port === '5500') {
-                    errorMsg += '\n\nTIP: You are using Port 5500 (Live Server). Please use Port 8000 for full backend connectivity.';
-                }
-                
                 throw new Error(errorMsg);
             }
 
