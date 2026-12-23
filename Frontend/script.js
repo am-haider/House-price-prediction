@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
                   ? '/predict'
                   : 'https://house-price-prediction-by.up.railway.app/predict';
 
+        // Do not leave the form disabled forever if the server never replies.
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
         try {
             const response = await fetch(predictUrl, {
                 method: 'POST',
@@ -69,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(data),
+                signal: controller.signal,
             });
 
             if (!response.ok) {
@@ -103,8 +107,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (error) {
             console.error('Error:', error);
-            alert('Error: ' + error.message);
+            alert(error.name === 'AbortError'
+                ? 'Error: Prediction timed out. Please try again.'
+                : 'Error: ' + error.message);
         } finally {
+            clearTimeout(timeoutId);
             // Hide loading state
             loader.style.display = 'none';
             btnText.style.opacity = '1';
